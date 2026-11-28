@@ -1,0 +1,90 @@
+<Window x:Class="QuickDock.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuickDock — Sozlamalar"
+        Width="500" Height="470"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="False"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display">
+
+    <Border Margin="12" CornerRadius="14" Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.5" Color="#000000" />
+        </Border.Effect>
+
+        <Grid Margin="22,18,22,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Title -->
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="9" Height="9" CornerRadius="2.5" Background="{StaticResource AccentBrush}"
+                            VerticalAlignment="Center" Margin="0,0,9,0" />
+                    <TextBlock Text="Sozlamalar" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextBrush}" />
+                </StackPanel>
+                <Button HorizontalAlignment="Right" Style="{StaticResource IconButton}" Content="✕" FontSize="12"
+                        Click="OnClose" ToolTip="Yopish" />
+            </Grid>
+
+            <!-- IDE -->
+            <StackPanel Grid.Row="1" Margin="0,22,0,0">
+                <TextBlock Text="Standart IDE buyrug'i" Foreground="{StaticResource TextBrush}" FontSize="13"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="Masalan: code, cursor, rider, yoki dasturning to'liq .exe yo'li"
+                           Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,8"
+                           TextWrapping="Wrap" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="IdeBox" Style="{StaticResource FieldBox}" Height="38" />
+                    <Button Grid.Column="1" Content="Ko'rish…" Style="{StaticResource GhostButton}"
+                            Margin="8,0,0,0" Height="38" Click="OnBrowseIde" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Options -->
+            <StackPanel Grid.Row="2" Margin="0,20,0,0">
+                <CheckBox x:Name="StartupCheck" Style="{StaticResource DarkCheck}"
+                          Content="Windows yoqilganda avtomatik ishga tushsin" />
+                <CheckBox x:Name="HotkeyCheck" Style="{StaticResource DarkCheck}" Margin="0,12,0,0"
+                          Content="Ctrl + Alt + Space bilan panelni ochish" />
+            </StackPanel>
+
+            <!-- Info -->
+            <Border Grid.Row="3" Margin="0,20,0,0" CornerRadius="9" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="Sozlamalar fayli" Foreground="{StaticResource MutedBrush}" FontSize="10.5" />
+                    <TextBlock x:Name="PathText" Foreground="{StaticResource TextBrush}" FontSize="11"
+                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="Ilova hech qanday yarlik (shortcut) yaratmaydi — faqat yo'llarni saqlaydi."
+                               Foreground="{StaticResource MutedBrush}" FontSize="10.5" Margin="0,8,0,0"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Bekor qilish" Style="{StaticResource GhostButton}" Click="OnClose" />
+                <Button Content="Saqlash" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
+                        Click="OnSave" IsDefault="True" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

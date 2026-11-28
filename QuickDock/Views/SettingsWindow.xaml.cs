@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using QuickDock.Services;
 
 namespace QuickDock.Views;
@@ -13,6 +14,26 @@ public partial class SettingsWindow : Window
         StartupCheck.IsChecked = App.Settings.StartWithWindows;
         HotkeyCheck.IsChecked = App.Settings.HotkeyEnabled;
         PathText.Text = StorageService.ConfigFile;
+
+        PopulateIdeSuggestions();
+    }
+
+    private void PopulateIdeSuggestions()
+    {
+        foreach (var ide in IdeDetectorService.GetInstalledIdes())
+        {
+            var captured = ide;
+            var btn = new Button
+            {
+                Content = ide.Name,
+                Style = (Style)FindResource("GhostButton"),
+                Padding = new Thickness(10, 4, 10, 4),
+                Margin = new Thickness(0, 0, 6, 6),
+                FontSize = 11.5
+            };
+            btn.Click += (_, _) => IdeBox.Text = captured.Command;
+            IdeSuggestions.Children.Add(btn);
+        }
     }
 
     private void OnBrowseIde(object sender, RoutedEventArgs e)

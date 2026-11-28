@@ -28,13 +28,6 @@
             <ContextMenu.Resources>
                 <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}" />
             </ContextMenu.Resources>
-            <MenuItem Header="Ochish" Click="OnMenuOpen" />
-            <MenuItem Header="IDE'da ochish" Click="OnMenuOpenIde" />
-            <MenuItem Tag="toggleIde" Header="IDE'da ochilsin (asosiy)" Click="OnMenuToggleIde" />
-            <MenuItem Header="Explorer'da ko'rsatish" Click="OnMenuReveal" />
-            <Separator />
-            <MenuItem Header="Nomini o'zgartirish" Click="OnMenuRename" />
-            <MenuItem Header="Ro'yxatdan olib tashlash" Click="OnMenuRemove" />
         </ContextMenu>
 
         <ContextMenu x:Key="AddMenu" Style="{StaticResource DarkContextMenu}">

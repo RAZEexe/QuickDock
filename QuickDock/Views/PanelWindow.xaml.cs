@@ -25,7 +25,6 @@ public partial class PanelWindow : Window
     private readonly DispatcherTimer _statusTimer;
     private readonly ContextMenu _itemMenu;
     private readonly ContextMenu _addMenu;
-    private readonly MenuItem? _toggleIdeItem;
 
     private bool _suppressAutoHide;
     private bool _contextMenuOpen;
@@ -46,9 +45,6 @@ public partial class PanelWindow : Window
         _itemMenu.Opened += (_, _) => _contextMenuOpen = true;
         _itemMenu.Closed += (_, _) => _contextMenuOpen = false;
         ItemsList.ContextMenu = _itemMenu;
-
-        _toggleIdeItem = _itemMenu.Items.OfType<MenuItem>()
-            .FirstOrDefault(m => Equals(m.Tag, "toggleIde"));
 
         _addMenu = (ContextMenu)FindResource("AddMenu");
         _addMenu.Opened += (_, _) => _contextMenuOpen = true;
@@ -393,12 +389,9 @@ public partial class PanelWindow : Window
             Open(vm);
     }
 
-    private void OnMenuOpenIde(object sender, RoutedEventArgs e)
+    private void OpenInSpecificIde(LauncherItemVm vm, string command)
     {
-        if (SelectedVm is not { } vm)
-            return;
-
-        var error = LaunchService.OpenInIde(vm.Model.Path, vm.Model.IdeCommand ?? App.Settings.DefaultIdeCommand);
+        var error = LaunchService.OpenInIde(vm.Model.Path, command);
         if (error is not null)
         {
             SetHint(error, true);
@@ -408,24 +401,126 @@ public partial class PanelWindow : Window
         HidePanel();
     }
 
-    private void OnMenuToggleIde(object sender, RoutedEventArgs e)
+    private void SetDefaultIdeForItem(LauncherItemVm vm, string ideName, string command)
     {
-        if (SelectedVm is not { } vm)
-            return;
-
-        if (vm.Model.Kind == LaunchKind.Ide)
-            vm.Model.Kind = Directory.Exists(vm.Model.Path) ? LaunchKind.Folder : LaunchKind.File;
-        else
-            vm.Model.Kind = LaunchKind.Ide;
-
+        vm.Model.Kind = LaunchKind.Ide;
+        vm.Model.IdeCommand = command;
         vm.Refresh();
         App.SaveSettings();
+        SetHint($"Endi {ideName}'da ochiladi: {vm.Name}", false);
+    }
 
-        SetHint(
-            vm.Model.Kind == LaunchKind.Ide
-                ? "Endi IDE'da ochiladi: " + vm.Name
-                : "Endi oddiy ochiladi: " + vm.Name,
-            false);
+    private void ClearDefaultIdeForItem(LauncherItemVm vm)
+    {
+        vm.Model.Kind = Directory.Exists(vm.Model.Path) ? LaunchKind.Folder : LaunchKind.File;
+        vm.Model.IdeCommand = null;
+        vm.Refresh();
+        App.SaveSettings();
+        SetHint("Endi oddiy ochiladi: " + vm.Name, false);
+    }
+
+    private void RebuildItemMenu(LauncherItemVm vm)
+    {
+        _itemMenu.Items.Clear();
+
+        var openItem = new MenuItem { Header = "Ochish" };
+        openItem.Click += OnMenuOpen;
+        _itemMenu.Items.Add(openItem);
+
+        var ides = IdeDetectorService.GetInstalledIdes();
+        _itemMenu.Items.Add(new Separator());
+
+        if (ides.Count > 0)
+        {
+            foreach (var ide in ides)
+            {
+                var captured = ide;
+                var item = new MenuItem
+                {
+                    Header = $"{ide.Name}'da ochish",
+                    Icon = CreateMenuIcon(ide.Icon)
+                };
+                item.Click += (_, _) => OpenInSpecificIde(vm, captured.Command);
+                _itemMenu.Items.Add(item);
+            }
+
+            var defaultMenu = new MenuItem { Header = "Asosiy IDE'da ochilsin" };
+            var activeCmd = vm.Model.IdeCommand ?? App.Settings.DefaultIdeCommand;
+
+            foreach (var ide in ides)
+            {
+                var captured = ide;
+                var isCurrent = vm.IsIde && string.Equals(activeCmd, ide.Command, StringComparison.OrdinalIgnoreCase);
+                var sub = new MenuItem
+                {
+                    Header = ide.Name,
+                    Icon = CreateMenuIcon(ide.Icon),
+                    IsChecked = isCurrent
+                };
+                sub.Click += (_, _) => SetDefaultIdeForItem(vm, captured.Name, captured.Command);
+                defaultMenu.Items.Add(sub);
+            }
+
+            if (vm.IsIde)
+            {
+                defaultMenu.Items.Add(new Separator());
+                var clearItem = new MenuItem { Header = "Oddiy ochish (IDE'ni o'chirish)" };
+                clearItem.Click += (_, _) => ClearDefaultIdeForItem(vm);
+                defaultMenu.Items.Add(clearItem);
+            }
+
+            _itemMenu.Items.Add(defaultMenu);
+        }
+        else
+        {
+            var fallback = new MenuItem { Header = "IDE'da ochish" };
+            fallback.Click += (_, _) => OpenInSpecificIde(vm, vm.Model.IdeCommand ?? App.Settings.DefaultIdeCommand);
+            _itemMenu.Items.Add(fallback);
+
+            var toggle = new MenuItem
+            {
+                Header = vm.IsIde ? "Oddiy ochish (IDE'ni o'chirish)" : "IDE'da ochilsin (asosiy)"
+            };
+            toggle.Click += (_, _) =>
+            {
+                if (vm.IsIde)
+                    ClearDefaultIdeForItem(vm);
+                else
+                    SetDefaultIdeForItem(vm, IdeDetectorService.GetDisplayName(App.Settings.DefaultIdeCommand), App.Settings.DefaultIdeCommand);
+            };
+            _itemMenu.Items.Add(toggle);
+        }
+
+        _itemMenu.Items.Add(new Separator());
+
+        var revealItem = new MenuItem { Header = "Explorer'da ko'rsatish" };
+        revealItem.Click += OnMenuReveal;
+        _itemMenu.Items.Add(revealItem);
+
+        _itemMenu.Items.Add(new Separator());
+
+        var renameItem = new MenuItem { Header = "Nomini o'zgartirish" };
+        renameItem.Click += OnMenuRename;
+        _itemMenu.Items.Add(renameItem);
+
+        var removeItem = new MenuItem { Header = "Ro'yxatdan olib tashlash" };
+        removeItem.Click += OnMenuRemove;
+        _itemMenu.Items.Add(removeItem);
+    }
+
+    private static Image? CreateMenuIcon(ImageSource? source)
+    {
+        if (source is null)
+            return null;
+
+        var img = new Image
+        {
+            Source = source,
+            Width = 16,
+            Height = 16
+        };
+        RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+        return img;
     }
 
     private void OnMenuReveal(object sender, RoutedEventArgs e)    {
@@ -589,13 +684,7 @@ public partial class PanelWindow : Window
         }
 
         ItemsList.SelectedItem = vm;
-
-        if (_toggleIdeItem is not null)
-        {
-            _toggleIdeItem.Header = vm.IsIde
-                ? "Oddiy ochish (IDE'ni o'chirish)"
-                : "IDE'da ochilsin (asosiy)";
-        }
+        RebuildItemMenu(vm);
     }
 
     private LauncherItemVm? HitTestItem(Point point)

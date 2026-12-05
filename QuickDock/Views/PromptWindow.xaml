@@ -13,13 +13,13 @@
         TextOptions.TextFormattingMode="Display"
         PreviewKeyDown="OnPreviewKeyDown">
 
-    <Border Margin="12" CornerRadius="12" Background="{StaticResource PanelBrush}"
-            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+    <Border Margin="12" CornerRadius="14" Background="{DynamicResource DialogBrush}"
+            BorderBrush="{DynamicResource WindowBorderBrush}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect BlurRadius="20" ShadowDepth="3" Direction="270" Opacity="0.5" Color="#000000" />
         </Border.Effect>
 
-        <Grid>
+        <Grid Margin="18">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -27,7 +27,7 @@
             </Grid.RowDefinitions>
 
             <TextBlock x:Name="TitleText" Text="Nom" FontSize="14" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextBrush}" />
+                       Foreground="{DynamicResource TextBrush}" />
 
             <TextBox x:Name="ValueBox" Grid.Row="1" Style="{StaticResource FieldBox}" Margin="0,12,0,0" />
 

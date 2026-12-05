@@ -55,11 +55,21 @@ papkani to'g'ridan-to'g'ri IDE'da ochadi. Qaytarish uchun yana shu bandni bosing
 
 Tray ikonka → o'ng click → **Sozlamalar…**
 
+- **Ko'rinish** — uchta mavzu:
+  - **Light** — ochiq, tekis fon.
+  - **Dark** — qorong'i, tekis fon ("oddiy" dark).
+  - **Glass** — shisha effekti: panel ortidagi ish stoli **haqiqiy blur** bilan
+    ko'rinadi. `Tint` bilan shisha qorong'i yoki ochiq bo'ladi.
+- **Glassmorphism (blur)** — yoqib/o'chirib qo'yish mumkin. O'chirilganda Glass
+  mavzusi oddiy tekis panelga aylanadi (tanlangan `Tint` rangi bilan).
 - **Standart IDE buyrug'i** — `code` (VS Code), `cursor`, `rider`, yoki `.exe` ning
   to'liq yo'li. `Ko'rish…` tugmasi bilan dasturni tanlash mumkin.
 - **Windows yoqilganda avtomatik ishga tushsin** — `HKCU\...\Run` orqali, admin
   huquqi talab qilmaydi.
 - **Ctrl + Alt + Space** — global hotkey'ni yoqish / o'chirish.
+
+Mavzu tanlanganda darhol ko'rinadi (jonli ko'rinish); **Bekor qilish** bosilsa
+avvalgi mavzuga qaytadi.
 
 Tray menyusida yana: **Panelni ochish**, **Sozlamalar papkasi**, **Chiqish**.
 
@@ -116,13 +126,20 @@ QuickDock/
     IconService.cs           — Windows'dan haqiqiy fayl ikonkasini olish
     StartupService.cs        — Windows bilan avtomatik ishga tushish
     HotkeyService.cs         — Ctrl+Alt+Space
+    ThemeService.cs          — Light / Dark / Glass palitrasini almashtirish
+    BackdropService.cs       — panel ortidagi ish stolini suratga olib blur qilish
   Tray/TrayIconHost.cs       — tray ikonka va menyu
   ViewModels/                — ro'yxat elementi ko'rinishi
   Views/
     PanelWindow.xaml(.cs)    — asosiy panel (drag & drop, qidiruv, tartib)
-    SettingsWindow.xaml(.cs) — sozlamalar
+    SettingsWindow.xaml(.cs) — sozlamalar (mavzu tanlash)
     PromptWindow.xaml(.cs)   — nomini o'zgartirish oynasi
-  Theme/Styles.xaml          — qorong'i (dark) dizayn
+  Theme/
+    Shared.xaml              — umumiy stillar (DynamicResource)
+    Light.xaml               — ochiq palitra
+    Dark.xaml                — qorong'i palitra
+    GlassLight.xaml          — shisha + ochiq tint
+    GlassDark.xaml           — shisha + qorong'i tint
 tools/make-icon.ps1          — app.ico generatori
 build.ps1                    — single-file exe yig'ish
 ```

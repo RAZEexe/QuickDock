@@ -7,6 +7,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using QuickDock.Models;
 using QuickDock.Services;
@@ -32,10 +33,26 @@ public partial class PanelWindow : Window
     private LauncherItemVm? _dragCandidate;
     private DateTime _dragEndedAt = DateTime.MinValue;
     private DateTime _hiddenAt = DateTime.MinValue;
+    private DateTime _shownAt = DateTime.MinValue;
+    private Point _animationOrigin = new(1, 1);
+    private double _targetScale = 1.0;
+    private readonly DispatcherTimer _reActivateTimer;
 
     public PanelWindow()
     {
         InitializeComponent();
+
+        _reActivateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(170) };
+        _reActivateTimer.Tick += (_, _) =>
+        {
+            _reActivateTimer.Stop();
+            if (!IsVisible || _contextMenuOpen)
+                return;
+
+            Activate();
+            SearchBox.Focus();
+            Keyboard.Focus(SearchBox);
+        };
 
         _view = CollectionViewSource.GetDefaultView(_items);
         _view.Filter = FilterItem;
@@ -86,19 +103,105 @@ public partial class PanelWindow : Window
         UpdateEmptyState();
         PositionNearTray();
 
+        ApplyThemeVisuals();
+
+        PrepareOpenAnimation();
         Show();
+        _shownAt = DateTime.Now;
         Activate();
-        Topmost = true;
+        PlayOpenAnimation();
 
         SearchBox.Focus();
         Keyboard.Focus(SearchBox);
         ItemsList.SelectedIndex = _view.IsEmpty ? -1 : 0;
+
+        // Re-claim focus once the tray overflow flyout has finished closing.
+        _reActivateTimer.Stop();
+        _reActivateTimer.Start();
     }
 
     public void HidePanel()
     {
         _hiddenAt = DateTime.Now;
+        _reActivateTimer.Stop();
+        ResetOpenAnimation();
         Hide();
+    }
+
+    /// <summary>Shows or hides the blurred backdrop after the palette changed.</summary>
+    public void ApplyThemeVisuals()
+    {
+        if (!ThemeService.IsGlassActive)
+        {
+            BackdropLayer.Visibility = Visibility.Collapsed;
+            BackdropImage.Source = null;
+            return;
+        }
+
+        BackdropLayer.Visibility = Visibility.Visible;
+        CaptureBackdrop();
+    }
+
+    private void CaptureBackdrop()
+    {
+        // Capture before the window is visible so the panel itself is not in the shot.
+        // The backdrop lives inside the border, so capture exactly that rect.
+        var margin = RootBorder.Margin;
+        BackdropImage.Source = BackdropService.Capture(
+            Left + margin.Left,
+            Top + margin.Top,
+            Width - margin.Left - margin.Right,
+            Height - margin.Top - margin.Bottom,
+            _targetScale);
+    }
+
+    private void OnBackdropSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (BackdropLayer.ActualWidth <= 0 || BackdropLayer.ActualHeight <= 0)
+            return;
+
+        BackdropLayer.Clip = new RectangleGeometry(
+            new Rect(0, 0, BackdropLayer.ActualWidth, BackdropLayer.ActualHeight), 15, 15);
+    }
+
+    private void PrepareOpenAnimation()
+    {
+        ResetOpenAnimation();
+        RootBorder.RenderTransformOrigin = _animationOrigin;
+        RootBorder.Opacity = 0;
+        RootScale.ScaleX = 0.92;
+        RootScale.ScaleY = 0.92;
+        RootTranslate.X = 0;
+        RootTranslate.Y = _animationOrigin.Y < 0.5 ? -8 : 8;
+    }
+
+    private void PlayOpenAnimation()
+    {
+        // Origin-aware, composite-only motion: one scale + one fade + a tiny slide.
+        // No layout work and no effect re-render, so it stays inside the frame budget.
+        var scaleEase = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fadeEase = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+        var scaleDuration = TimeSpan.FromMilliseconds(200);
+        var fadeDuration = TimeSpan.FromMilliseconds(140);
+
+        var fadeIn = new DoubleAnimation(0, 1, fadeDuration) { EasingFunction = fadeEase };
+        var scaleX = new DoubleAnimation(0.92, 1.0, scaleDuration) { EasingFunction = scaleEase };
+        var scaleY = new DoubleAnimation(0.92, 1.0, scaleDuration) { EasingFunction = scaleEase };
+        var translateY = new DoubleAnimation(RootTranslate.Y, 0, scaleDuration) { EasingFunction = scaleEase };
+
+        RootBorder.BeginAnimation(OpacityProperty, fadeIn);
+        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
+        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
+        RootTranslate.BeginAnimation(TranslateTransform.YProperty, translateY);
+    }
+
+    private void ResetOpenAnimation()
+    {
+        RootBorder.BeginAnimation(OpacityProperty, null);
+        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        RootTranslate.BeginAnimation(TranslateTransform.XProperty, null);
+        RootTranslate.BeginAnimation(TranslateTransform.YProperty, null);
     }
 
     public int AddPaths(IEnumerable<string> paths)
@@ -156,6 +259,7 @@ public partial class PanelWindow : Window
         var bounds = screen.Bounds;
 
         var scale = DpiHelper.GetScale(screen);
+        _targetScale = scale;
         var widthPx = Width * scale;
         var heightPx = Height * scale;
 
@@ -190,6 +294,28 @@ public partial class PanelWindow : Window
 
         Left = x / scale;
         Top = y / scale;
+
+        // Origin-aware animation anchor: use the cursor point when opened near the tray/panel,
+        // otherwise fall back to the corner nearest the taskbar/tray.
+        var fallbackOrigin = taskbarAtTop
+            ? new Point(1.0, 0.0)
+            : taskbarAtLeft
+                ? new Point(0.0, 1.0)
+                : new Point(1.0, 1.0);
+
+        var nearPanel = cursor.X >= x - 120 * scale && cursor.X <= x + widthPx + 120 * scale
+                     && cursor.Y >= y - 120 * scale && cursor.Y <= y + heightPx + 120 * scale;
+
+        if (nearPanel && widthPx > 0 && heightPx > 0)
+        {
+            var ox = Math.Clamp((cursor.X - x) / widthPx, 0.0, 1.0);
+            var oy = Math.Clamp((cursor.Y - y) / heightPx, 0.0, 1.0);
+            _animationOrigin = new Point(ox, oy);
+        }
+        else
+        {
+            _animationOrigin = fallbackOrigin;
+        }
     }
 
     private void UpdateEmptyState()
@@ -205,7 +331,7 @@ public partial class PanelWindow : Window
     private void SetHint(string text, bool isError)
     {
         StatusText.Text = text;
-        StatusText.Foreground = (Brush)FindResource(isError ? "DangerBrush" : "MutedBrush");
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, isError ? "DangerBrush" : "MutedBrush");
 
         _statusTimer.Stop();
         if (isError)
@@ -318,6 +444,12 @@ public partial class PanelWindow : Window
     private void OnDeactivated(object? sender, EventArgs e)
     {
         if (_suppressAutoHide || _contextMenuOpen)
+            return;
+
+        // When the panel is opened from the tray overflow flyout, the flyout closes right
+        // after the click and briefly takes activation with it. Ignoring that deactivation
+        // prevents the "panel flashes open, disappears, opens again" effect.
+        if ((DateTime.Now - _shownAt).TotalMilliseconds < 320)
             return;
 
         HidePanel();

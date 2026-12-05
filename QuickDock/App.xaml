@@ -5,7 +5,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Theme/Styles.xaml" />
+                <!-- The concrete palette is inserted at index 0 at runtime by ThemeService. -->
+                <ResourceDictionary Source="Theme/Shared.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

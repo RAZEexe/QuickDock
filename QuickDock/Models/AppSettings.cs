@@ -1,5 +1,18 @@
 namespace QuickDock.Models;
 
+public enum AppTheme
+{
+    Light,
+    Dark,
+    Glass
+}
+
+public enum GlassTint
+{
+    Dark,
+    Light
+}
+
 /// <summary>Everything that is persisted in %APPDATA%\QuickDock\settings.json.</summary>
 public sealed class AppSettings
 {
@@ -13,4 +26,13 @@ public sealed class AppSettings
 
     /// <summary>Ctrl+Alt+Space toggles the panel.</summary>
     public bool HotkeyEnabled { get; set; } = true;
+
+    /// <summary>Light, Dark or Glass.</summary>
+    public AppTheme Theme { get; set; } = AppTheme.Glass;
+
+    /// <summary>Glass mode only: turn the blurred backdrop on/off. Off falls back to the solid tint.</summary>
+    public bool GlassEffectEnabled { get; set; } = true;
+
+    /// <summary>Glass mode only: dark or light glass.</summary>
+    public GlassTint GlassTint { get; set; } = GlassTint.Dark;
 }

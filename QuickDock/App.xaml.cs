@@ -37,6 +37,7 @@ public partial class App : Application
         }
 
         Settings = StorageService.Load();
+        ThemeService.Apply(Settings.Theme, Settings.GlassEffectEnabled, Settings.GlassTint);
 
         // Create the config file on first run so it is easy to find and edit.
         if (!File.Exists(StorageService.ConfigFile))
@@ -51,6 +52,7 @@ public partial class App : Application
         Panel = new PanelWindow();
 
         _tray = new TrayIconHost();
+        _tray.ApplyTheme(ThemeService.IsLight);
         _tray.ToggleRequested += () => Dispatcher.BeginInvoke(new Action(TogglePanel));
         _tray.SettingsRequested += () => Dispatcher.BeginInvoke(new Action(OpenSettings));
         _tray.OpenConfigRequested += () => Dispatcher.BeginInvoke(new Action(OpenConfigFolder));
@@ -79,6 +81,8 @@ public partial class App : Application
 
         if (e.Args.Any(a => a is "--show" or "-s"))
             TogglePanel();
+        else if (e.Args.Any(a => a is "--settings"))
+            OpenSettings();
     }
 
     public static void TogglePanel()
@@ -97,6 +101,18 @@ public partial class App : Application
 
     public static void SaveSettings() => StorageService.Save(Settings);
 
+    /// <summary>Re-applies the palette and every dependent visual (panel backdrop, tray menu).</summary>
+    public static void ApplyTheme()
+    {
+        ThemeService.Apply(Settings.Theme, Settings.GlassEffectEnabled, Settings.GlassTint);
+
+        if (Current is not App app)
+            return;
+
+        app._tray?.ApplyTheme(ThemeService.IsLight);
+        Panel?.ApplyThemeVisuals();
+    }
+
     /// <summary>Re-applies hotkey registration and tray checkbox state after the settings window is saved.</summary>
     public static void ApplyRuntimeSettings()
     {
@@ -105,6 +121,7 @@ public partial class App : Application
 
         app._hotkey?.Apply(Settings.HotkeyEnabled);
         app._tray?.RefreshStartupState(Settings.StartWithWindows);
+        ApplyTheme();
     }
 
     public static void OpenSettings()

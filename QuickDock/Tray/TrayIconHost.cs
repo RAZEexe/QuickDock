@@ -7,6 +7,7 @@ namespace QuickDock.Tray;
 public sealed class TrayIconHost : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
+    private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _startupItem;
     private readonly Icon _icon;
 
@@ -27,14 +28,11 @@ public sealed class TrayIconHost : IDisposable
             Visible = true
         };
 
-        var menu = new ContextMenuStrip
+        _menu = new ContextMenuStrip
         {
             ShowImageMargin = false,
-            BackColor = Color.FromArgb(30, 32, 36),
-            ForeColor = Color.FromArgb(237, 240, 244),
             Font = new Font("Segoe UI", 9.5f),
-            Padding = new Padding(4),
-            Renderer = new ToolStripProfessionalRenderer(new DarkColorTable()) { RoundedEdges = false }
+            Padding = new Padding(4)
         };
 
         var openItem = new ToolStripMenuItem("Panelni ochish") { Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
@@ -61,24 +59,48 @@ public sealed class TrayIconHost : IDisposable
         var exitItem = new ToolStripMenuItem("Chiqish");
         exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
-        menu.Items.Add(openItem);
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(settingsItem);
-        menu.Items.Add(configItem);
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(_startupItem);
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(exitItem);
+        _menu.Items.Add(openItem);
+        _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add(settingsItem);
+        _menu.Items.Add(configItem);
+        _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add(_startupItem);
+        _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add(exitItem);
 
-        _notifyIcon.ContextMenuStrip = menu;
+        _notifyIcon.ContextMenuStrip = _menu;
         _notifyIcon.MouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left)
                 ToggleRequested?.Invoke();
         };
+
+        ApplyTheme(light: false);
     }
 
     public void RefreshStartupState(bool enabled) => _startupItem.Checked = enabled;
+
+    /// <summary>Matches the tray menu to the active Light / Dark / Glass palette.</summary>
+    public void ApplyTheme(bool light)
+    {
+        var background = light ? Color.FromArgb(250, 251, 253) : Color.FromArgb(26, 28, 33);
+        var foreground = light ? Color.FromArgb(23, 26, 31) : Color.FromArgb(240, 242, 246);
+        var border = light ? Color.FromArgb(214, 220, 229) : Color.FromArgb(58, 63, 74);
+        var hover = light ? Color.FromArgb(233, 237, 244) : Color.FromArgb(44, 48, 58);
+
+        _menu.BackColor = background;
+        _menu.ForeColor = foreground;
+        _menu.Renderer = new ToolStripProfessionalRenderer(new ThemedColorTable(background, border, hover))
+        {
+            RoundedEdges = false
+        };
+
+        foreach (ToolStripItem item in _menu.Items)
+        {
+            item.BackColor = background;
+            item.ForeColor = foreground;
+        }
+    }
 
     private static Icon LoadIcon()
     {
@@ -104,22 +126,29 @@ public sealed class TrayIconHost : IDisposable
         _icon.Dispose();
     }
 
-    private sealed class DarkColorTable : ProfessionalColorTable
+    private sealed class ThemedColorTable : ProfessionalColorTable
     {
-        private static readonly Color Background = Color.FromArgb(30, 32, 36);
-        private static readonly Color Border = Color.FromArgb(58, 63, 71);
-        private static readonly Color Hover = Color.FromArgb(52, 56, 63);
+        private readonly Color _background;
+        private readonly Color _border;
+        private readonly Color _hover;
 
-        public override Color ToolStripDropDownBackground => Background;
-        public override Color ImageMarginGradientBegin => Background;
-        public override Color ImageMarginGradientMiddle => Background;
-        public override Color ImageMarginGradientEnd => Background;
-        public override Color MenuBorder => Border;
-        public override Color MenuItemBorder => Hover;
-        public override Color MenuItemSelected => Hover;
-        public override Color MenuItemSelectedGradientBegin => Hover;
-        public override Color MenuItemSelectedGradientEnd => Hover;
-        public override Color SeparatorDark => Border;
-        public override Color SeparatorLight => Background;
+        public ThemedColorTable(Color background, Color border, Color hover)
+        {
+            _background = background;
+            _border = border;
+            _hover = hover;
+        }
+
+        public override Color ToolStripDropDownBackground => _background;
+        public override Color ImageMarginGradientBegin => _background;
+        public override Color ImageMarginGradientMiddle => _background;
+        public override Color ImageMarginGradientEnd => _background;
+        public override Color MenuBorder => _border;
+        public override Color MenuItemBorder => _hover;
+        public override Color MenuItemSelected => _hover;
+        public override Color MenuItemSelectedGradientBegin => _hover;
+        public override Color MenuItemSelectedGradientEnd => _hover;
+        public override Color SeparatorDark => _border;
+        public override Color SeparatorLight => _background;
     }
 }

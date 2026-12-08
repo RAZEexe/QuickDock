@@ -79,6 +79,7 @@ Write-Host "2. Velopack paketlari yaratilmoqda..." -ForegroundColor Cyan
     --packVersion $Version `
     --packDir $publishDir `
     --mainExe QuickDock.exe `
+    --runtime $Runtime `
     --icon $iconPath `
     --outputDir $releasesDir
 

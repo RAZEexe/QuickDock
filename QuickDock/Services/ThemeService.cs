@@ -19,15 +19,18 @@ public static class ThemeService
 
     public static void Apply(AppTheme theme, bool glassEffectEnabled, GlassTint tint)
     {
+        var isGlassActive = theme == AppTheme.Glass && glassEffectEnabled;
+        var isLight = theme == AppTheme.Light || (theme == AppTheme.Glass && tint == GlassTint.Light);
         var name = theme switch
         {
             AppTheme.Light => "Light",
             AppTheme.Dark => "Dark",
-            _ => tint == GlassTint.Light ? "GlassLight" : "GlassDark"
+            _ when isGlassActive => isLight ? "GlassLight" : "GlassDark",
+            _ => isLight ? "Light" : "Dark"
         };
 
-        IsLight = theme == AppTheme.Light || (theme == AppTheme.Glass && tint == GlassTint.Light);
-        IsGlassActive = theme == AppTheme.Glass && glassEffectEnabled;
+        IsLight = isLight;
+        IsGlassActive = isGlassActive;
 
         var app = Application.Current;
         if (app is null)

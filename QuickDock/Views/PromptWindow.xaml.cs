@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using QuickDock.Services;
 
 namespace QuickDock.Views;
 
@@ -9,6 +10,8 @@ public partial class PromptWindow : Window
     {
         InitializeComponent();
 
+        CancelButton.Content = LocalizationService.Get("Cancel");
+        SaveButton.Content = LocalizationService.Get("Save");
         TitleText.Text = title;
         ValueBox.Text = initialValue;
 

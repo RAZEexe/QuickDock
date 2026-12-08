@@ -1,8 +1,9 @@
 <Window x:Class="QuickDock.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="QuickDock — Sozlamalar"
-        Width="500" Height="612"
+        Title="QuickDock"
+        Width="500"
+        Height="682"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -12,120 +13,258 @@
         FontFamily="Segoe UI"
         TextOptions.TextFormattingMode="Display">
 
-    <Border Margin="12" CornerRadius="16" Background="{DynamicResource DialogBrush}"
-            BorderBrush="{DynamicResource WindowBorderBrush}" BorderThickness="1">
+    <Border Margin="12"
+            CornerRadius="16"
+            Background="{DynamicResource DialogBrush}"
+            BorderBrush="{DynamicResource WindowBorderBrush}"
+            BorderThickness="1">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="22" ShadowDepth="3" Direction="270" Opacity="0.5" Color="#000000" />
+            <DropShadowEffect BlurRadius="22"
+                    ShadowDepth="3"
+                    Direction="270"
+                    Opacity="0.5"
+                    Color="#000000"/>
         </Border.Effect>
 
         <Grid Margin="22,18,22,18">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- Title -->
             <Grid Grid.Row="0">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="9" Height="9" CornerRadius="2.5" Background="{DynamicResource AccentGradientBrush}"
-                            VerticalAlignment="Center" Margin="0,0,9,0" />
-                    <TextBlock Text="Sozlamalar" FontSize="16" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextBrush}" />
+                <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                    <Border Width="9"
+                            Height="9"
+                            CornerRadius="2.5"
+                            Background="{DynamicResource AccentGradientBrush}"
+                            VerticalAlignment="Center"
+                            Margin="0,0,9,0"/>
+                    <TextBlock x:Name="SettingsTitleText"
+                            Text="Sozlamalar"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"/>
                 </StackPanel>
-                <Button HorizontalAlignment="Right" Style="{StaticResource IconButton}" Content="✕" FontSize="12"
-                        Click="OnClose" ToolTip="Yopish" />
+                <Button HorizontalAlignment="Right"
+                        Style="{StaticResource IconButton}"
+                        Content="✕"
+                        FontSize="12"
+                        Click="OnClose"
+                        ToolTip="Yopish"
+                        x:Name="CloseButton"/>
             </Grid>
 
             <!-- Appearance -->
-            <Border Grid.Row="1" Margin="0,18,0,0" CornerRadius="12" Padding="14,12"
+            <Border Grid.Row="1"
+                    Margin="0,18,0,0"
+                    CornerRadius="12"
+                    Padding="14,12"
                     Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Ko'rinish" Foreground="{DynamicResource TextBrush}" FontSize="13"
-                               FontWeight="SemiBold" />
-                    <TextBlock Text="Interfeys mavzusi" Foreground="{DynamicResource MutedBrush}" FontSize="11"
-                               Margin="0,3,0,9" />
+                    <TextBlock x:Name="AppearanceText"
+                            Text="Ko'rinish"
+                            Foreground="{DynamicResource TextBrush}"
+                            FontSize="13"
+                               FontWeight="SemiBold"/>
+                    <TextBlock x:Name="ThemeLabelText"
+                            Text="Interfeys mavzusi"
+                            Foreground="{DynamicResource MutedBrush}"
+                            FontSize="11"
+                               Margin="0,3,0,9"/>
 
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton x:Name="ThemeLightOption" GroupName="Theme" Content="Light"
-                                     Style="{StaticResource SegmentOption}" Checked="OnThemeOptionChanged" />
-                        <RadioButton x:Name="ThemeDarkOption" GroupName="Theme" Content="Dark"
-                                     Style="{StaticResource SegmentOption}" Checked="OnThemeOptionChanged" />
-                        <RadioButton x:Name="ThemeGlassOption" GroupName="Theme" Content="Glass"
-                                     Style="{StaticResource SegmentOption}" Checked="OnThemeOptionChanged" />
+                        <RadioButton x:Name="ThemeLightOption"
+                                GroupName="Theme"
+                                Content="Yorug'"
+                                     Style="{StaticResource SegmentOption}"
+                                Checked="OnThemeOptionChanged"/>
+                        <RadioButton x:Name="ThemeDarkOption"
+                                GroupName="Theme"
+                                Content="Qorong'i"
+                                     Style="{StaticResource SegmentOption}"
+                                Checked="OnThemeOptionChanged"/>
+                        <ToggleButton x:Name="GlassOption"
+                                Content="Shisha"
+                                      Style="{StaticResource SegmentToggle}"
+                                Click="OnGlassOptionChanged"/>
                     </StackPanel>
 
-                    <Grid x:Name="GlassPanel" Margin="0,12,0,0">
+                    <Grid Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-
-                        <CheckBox x:Name="GlassEffectCheck" Style="{StaticResource DarkCheck}" VerticalAlignment="Center"
-                                  Content="Glassmorphism (blur)" Click="OnGlassEffectChanged" />
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Tint" Foreground="{DynamicResource MutedBrush}" FontSize="11.5"
-                                       VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <RadioButton x:Name="TintDarkOption" GroupName="Tint" Content="Dark" MinWidth="58"
-                                         Style="{StaticResource SegmentOption}" Checked="OnGlassTintChanged" />
-                            <RadioButton x:Name="TintLightOption" GroupName="Tint" Content="Light" MinWidth="58"
-                                         Style="{StaticResource SegmentOption}" Checked="OnGlassTintChanged" />
+                        <TextBlock x:Name="LanguageLabelText"
+                                Text="Til"
+                                Foreground="{DynamicResource MutedBrush}"
+                                   FontSize="11.5"
+                                VerticalAlignment="Center"
+                                Margin="0,0,12,0"/>
+                        <StackPanel Grid.Column="1"
+                                Orientation="Horizontal">
+                            <RadioButton x:Name="LanguageUzOption"
+                                    GroupName="Language"
+                                    Content="O'zbekcha"
+                                         Style="{StaticResource SegmentOption}"
+                                    Checked="OnLanguageChanged"/>
+                            <RadioButton x:Name="LanguageRuOption"
+                                    GroupName="Language"
+                                    Content="Русский"
+                                         Style="{StaticResource SegmentOption}"
+                                    Checked="OnLanguageChanged"/>
+                            <RadioButton x:Name="LanguageEnOption"
+                                    GroupName="Language"
+                                    Content="English"
+                                         Style="{StaticResource SegmentOption}"
+                                    Checked="OnLanguageChanged"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>
             </Border>
 
             <!-- IDE -->
-            <StackPanel Grid.Row="2" Margin="0,20,0,0">
-                <TextBlock Text="Standart IDE buyrug'i" Foreground="{DynamicResource TextBrush}" FontSize="13"
-                           FontWeight="SemiBold" />
-                <TextBlock Text="Masalan: code, cursor, rider, yoki dasturning to'liq .exe yo'li"
-                           Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,8"
-                           TextWrapping="Wrap" />
+            <StackPanel Grid.Row="2"
+                    Margin="0,20,0,0">
+                <TextBlock x:Name="IdeHeadingText"
+                        Text="Standart IDE buyrug'i"
+                        Foreground="{DynamicResource TextBrush}"
+                        FontSize="13"
+                           FontWeight="SemiBold"/>
+                <TextBlock x:Name="IdeDescriptionText"
+                        Text="Masalan: code, cursor, rider, yoki dasturning to'liq .exe yo'li"
+                           Foreground="{DynamicResource MutedBrush}"
+                        FontSize="11"
+                        Margin="0,4,0,8"
+                           TextWrapping="Wrap"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="IdeBox" Style="{StaticResource FieldBox}" Height="38" />
-                    <Button Grid.Column="1" Content="Ko'rish…" Style="{StaticResource GhostButton}"
-                            Margin="8,0,0,0" Height="38" Click="OnBrowseIde" />
+                    <TextBox x:Name="IdeBox"
+                            Style="{StaticResource FieldBox}"
+                            Height="38"/>
+                    <Button x:Name="BrowseButton"
+                            Grid.Column="1"
+                            Content="Ko'rish…"
+                            Style="{StaticResource GhostButton}"
+                            Margin="8,0,0,0"
+                            Height="38"
+                            Click="OnBrowseIde"/>
                 </Grid>
-                <WrapPanel x:Name="IdeSuggestions" Margin="0,8,0,0" />
+                <WrapPanel x:Name="IdeSuggestions"
+                        Margin="0,8,0,0"/>
             </StackPanel>
 
             <!-- Options -->
-            <StackPanel Grid.Row="3" Margin="0,20,0,0">
-                <CheckBox x:Name="StartupCheck" Style="{StaticResource DarkCheck}"
-                          Content="Windows yoqilganda avtomatik ishga tushsin" />
-                <CheckBox x:Name="HotkeyCheck" Style="{StaticResource DarkCheck}" Margin="0,12,0,0"
-                          Content="Ctrl + Alt + Space bilan panelni ochish" />
+            <StackPanel Grid.Row="3"
+                    Margin="0,20,0,0">
+                <CheckBox x:Name="StartupCheck"
+                        Style="{StaticResource DarkCheck}"
+                          Content="Windows yoqilganda avtomatik ishga tushsin"/>
+                <CheckBox x:Name="HotkeyCheck"
+                        Style="{StaticResource DarkCheck}"
+                        Margin="0,12,0,0"
+                          Content="Ctrl + Alt + Space bilan panelni ochish"/>
             </StackPanel>
 
             <!-- Info -->
-            <Border Grid.Row="4" Margin="0,20,0,0" CornerRadius="10" Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="12,10">
+            <Border Grid.Row="4"
+                    Margin="0,20,0,0"
+                    CornerRadius="10"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Padding="12,10">
                 <StackPanel>
-                    <TextBlock Text="Sozlamalar fayli" Foreground="{DynamicResource MutedBrush}" FontSize="10.5" />
-                    <TextBlock x:Name="PathText" Foreground="{DynamicResource TextBrush}" FontSize="11"
-                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="Ilova hech qanday yarlik (shortcut) yaratmaydi — faqat yo'llarni saqlaydi."
-                               Foreground="{DynamicResource MutedBrush}" FontSize="10.5" Margin="0,8,0,0"
-                               TextWrapping="Wrap" />
+                    <TextBlock x:Name="ConfigFileLabelText"
+                            Text="Sozlamalar fayli"
+                            Foreground="{DynamicResource MutedBrush}"
+                            FontSize="10.5"/>
+                    <TextBlock x:Name="PathText"
+                            Foreground="{DynamicResource TextBrush}"
+                            FontSize="11"
+                               Margin="0,3,0,0"
+                            TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ShortcutNoteText"
+                            Text="Ilova hech qanday yarlik (shortcut) yaratmaydi — faqat yo'llarni saqlaydi."
+                               Foreground="{DynamicResource MutedBrush}"
+                            FontSize="10.5"
+                            Margin="0,8,0,0"
+                               TextWrapping="Wrap"/>
+
+                    <Border Height="1"
+                            Background="{DynamicResource BorderBrush}"
+                            Margin="0,10,0,10"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock x:Name="VersionText"
+                                       Text="Versiya: v1.0.0"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock x:Name="UpdateNoteText"
+                                       Text=""
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       FontSize="10.5"
+                                       Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="CheckUpdateButton"
+                                    Content="Yangilanishni tekshirish"
+                                    Style="{StaticResource GhostButton}"
+                                    Padding="10,5"
+                                    FontSize="11.5"
+                                    Click="OnCheckUpdates"/>
+                            <Button x:Name="DownloadUpdateButton"
+                                    Content="Yangilash"
+                                    Style="{StaticResource GhostButton}"
+                                    Padding="10,5"
+                                    FontSize="11.5"
+                                    Visibility="Collapsed"
+                                    Click="OnDownloadUpdate"/>
+                            <Button x:Name="RestartUpdateButton"
+                                    Content="Restart to update"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Padding="12,5"
+                                    FontSize="11.5"
+                                    Visibility="Collapsed"
+                                    Click="OnRestartToUpdate"/>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
             </Border>
 
             <!-- Buttons -->
-            <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Bekor qilish" Style="{StaticResource GhostButton}" Click="OnClose" />
-                <Button Content="Saqlash" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
-                        Click="OnSave" IsDefault="True" />
+            <StackPanel Grid.Row="6"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+                <Button x:Name="CancelButton"
+                        Content="Bekor qilish"
+                        Style="{StaticResource GhostButton}"
+                        Click="OnClose"/>
+                <Button x:Name="SaveButton"
+                        Content="Saqlash"
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="8,0,0,0"
+                        Click="OnSave"
+                        IsDefault="True"/>
             </StackPanel>
         </Grid>
     </Border>

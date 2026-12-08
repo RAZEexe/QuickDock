@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:QuickDock.ViewModels"
         Title="QuickDock"
-        Width="404" Height="548"
+        Width="404"
+        Height="548"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -24,110 +25,178 @@
         PreviewKeyDown="OnPreviewKeyDown">
 
     <Window.Resources>
-        <ContextMenu x:Key="ItemMenu" Style="{StaticResource DarkContextMenu}">
+        <ContextMenu x:Key="ItemMenu"
+                Style="{StaticResource DarkContextMenu}">
             <ContextMenu.Resources>
-                <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}" />
+                <Style TargetType="MenuItem"
+                        BasedOn="{StaticResource DarkMenuItem}"/>
             </ContextMenu.Resources>
         </ContextMenu>
 
-        <ContextMenu x:Key="AddMenu" Style="{StaticResource DarkContextMenu}">
+        <ContextMenu x:Key="AddMenu"
+                Style="{StaticResource DarkContextMenu}">
             <ContextMenu.Resources>
-                <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}" />
+                <Style TargetType="MenuItem"
+                        BasedOn="{StaticResource DarkMenuItem}"/>
             </ContextMenu.Resources>
-            <MenuItem Header="Fayl qo'shish…" Click="OnAddFile" />
-            <MenuItem Header="Papka qo'shish…" Click="OnAddFolder" />
+            <MenuItem Header="Fayl qo'shish…"
+                    Click="OnAddFile"/>
+            <MenuItem Header="Papka qo'shish…"
+                    Click="OnAddFolder"/>
         </ContextMenu>
     </Window.Resources>
 
-    <Border x:Name="RootBorder" Margin="12" CornerRadius="16"
+    <Border x:Name="RootBorder"
+            Margin="12"
+            CornerRadius="16"
             Background="{DynamicResource PanelBrush}"
             BorderBrush="{DynamicResource WindowBorderBrush}"
             BorderThickness="1">
         <Border.RenderTransform>
             <TransformGroup>
-                <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1" />
-                <TranslateTransform x:Name="RootTranslate" X="0" Y="0" />
+                <ScaleTransform x:Name="RootScale"
+                        ScaleX="1"
+                        ScaleY="1"/>
+                <TranslateTransform x:Name="RootTranslate"
+                        X="0"
+                        Y="0"/>
             </TransformGroup>
         </Border.RenderTransform>
         <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="2" Direction="270" Opacity="0.42" Color="#000000" />
+            <DropShadowEffect BlurRadius="18"
+                    ShadowDepth="2"
+                    Direction="270"
+                    Opacity="0.42"
+                    Color="#000000"/>
         </Border.Effect>
 
         <Grid>
             <!-- Real frosted backdrop: a blurred snapshot of the desktop behind the panel
                  plus a theme tint. Collapsed for the solid Light/Dark palettes. -->
-            <Grid x:Name="BackdropLayer" Visibility="Collapsed" SizeChanged="OnBackdropSizeChanged">
-                <Image x:Name="BackdropImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality">
+            <Grid x:Name="BackdropLayer"
+                    Visibility="Collapsed"
+                    SizeChanged="OnBackdropSizeChanged">
+                <Image x:Name="BackdropImage"
+                        Stretch="Fill"
+                        RenderOptions.BitmapScalingMode="HighQuality">
                     <Image.Effect>
-                        <BlurEffect Radius="7" KernelType="Gaussian" />
+                        <BlurEffect Radius="7"
+                                KernelType="Gaussian"/>
                     </Image.Effect>
                 </Image>
-                <Border Background="{DynamicResource GlassTintBrush}" />
+                <Border Background="{DynamicResource GlassTintBrush}"/>
             </Grid>
 
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Header -->
-                <Grid Grid.Row="0" Margin="16,13,10,4">
+                <Grid Grid.Row="0"
+                        Margin="16,13,10,4">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="9" Height="9" CornerRadius="2.5"
+                    <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                        <Border Width="9"
+                                Height="9"
+                                CornerRadius="2.5"
                                 Background="{DynamicResource AccentGradientBrush}"
-                                VerticalAlignment="Center" Margin="0,0,9,0" />
-                        <TextBlock Text="QuickDock" FontSize="15" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
-                        <Border Background="{DynamicResource BadgeBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="7,1" Margin="9,0,0,0"
+                                VerticalAlignment="Center"
+                                Margin="0,0,9,0"/>
+                        <TextBlock Text="QuickDock"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource BadgeBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="7,1"
+                                Margin="9,0,0,0"
                                 VerticalAlignment="Center">
-                            <TextBlock x:Name="CountText" Text="0" FontSize="10.5"
-                                       Foreground="{DynamicResource MutedBrush}" />
+                            <TextBlock x:Name="CountText"
+                                    Text="0"
+                                    FontSize="10.5"
+                                       Foreground="{DynamicResource MutedBrush}"/>
                         </Border>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button x:Name="AddButton" Style="{StaticResource IconButton}" Content="+" FontSize="19"
-                                Click="OnAddClick" ToolTip="Qo'shish (fayl / papka)" />
-                        <Button Style="{StaticResource IconButton}" Content="⚙" Click="OnSettingsClick" ToolTip="Sozlamalar" />
-                        <Button Style="{StaticResource IconButton}" Content="✕" FontSize="12" Click="OnCloseClick"
-                                ToolTip="Yopish (Esc)" />
+                    <StackPanel Grid.Column="1"
+                            Orientation="Horizontal">
+                        <Button x:Name="AddButton"
+                                Style="{StaticResource IconButton}"
+                                Content="+"
+                                FontSize="19"
+                                Click="OnAddClick"
+                                ToolTip="Qo'shish (fayl / papka)"/>
+                        <Button x:Name="SettingsButton"
+                                Style="{StaticResource IconButton}"
+                                Content="⚙"
+                                Click="OnSettingsClick"
+                                ToolTip="Sozlamalar"/>
+                        <Button x:Name="CloseButton"
+                                Style="{StaticResource IconButton}"
+                                Content="✕"
+                                FontSize="12"
+                                Click="OnCloseClick"
+                                ToolTip="Yopish (Esc)"/>
                     </StackPanel>
                 </Grid>
 
                 <!-- Search -->
-                <Border Grid.Row="1" Margin="14,4,14,8" Height="38" CornerRadius="10"
-                        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                <Border Grid.Row="1"
+                        Margin="14,4,14,8"
+                        Height="38"
+                        CornerRadius="10"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1">
                     <Grid Margin="12,0,12,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" VerticalAlignment="Center"
-                                 TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown" />
+                        <TextBox x:Name="SearchBox"
+                                Style="{StaticResource SearchBox}"
+                                VerticalAlignment="Center"
+                                 TextChanged="OnSearchChanged"
+                                PreviewKeyDown="OnSearchKeyDown"/>
 
-                        <TextBlock x:Name="SearchPlaceholder" Text="Qidirish…" Foreground="{DynamicResource MutedBrush}"
-                                   FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False" Margin="1,0,0,0" />
+                        <TextBlock x:Name="SearchPlaceholder"
+                                Text="Qidirish…"
+                                Foreground="{DynamicResource MutedBrush}"
+                                   FontSize="13"
+                                VerticalAlignment="Center"
+                                IsHitTestVisible="False"
+                                Margin="1,0,0,0"/>
 
-                        <TextBlock Grid.Column="1" Text="Ctrl+Alt+Space" FontSize="9.5"
+                        <TextBlock Grid.Column="1"
+                                Text="Ctrl+Alt+Space"
+                                FontSize="9.5"
                                    Foreground="{DynamicResource MutedBrush}"
-                                   VerticalAlignment="Center" Opacity="0.65" Margin="8,0,0,0" />
+                                   VerticalAlignment="Center"
+                                Opacity="0.65"
+                                Margin="8,0,0,0"/>
                     </Grid>
                 </Border>
 
                 <!-- List -->
-                <Grid Grid.Row="2" Margin="10,0,10,0">
-                    <ListBox x:Name="ItemsList" Background="Transparent" BorderThickness="0" Padding="0"
+                <Grid Grid.Row="2"
+                        Margin="10,0,10,0">
+                    <ListBox x:Name="ItemsList"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ItemContainerStyle="{StaticResource ItemContainer}"
                              Focusable="False"
@@ -137,70 +206,169 @@
                              PreviewMouseRightButtonDown="OnListRightDown">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:LauncherItemVm}">
-                                <Grid x:Name="Row" Background="Transparent" ToolTip="{Binding ToolTip}">
+                                <Grid x:Name="Row"
+                                        Background="Transparent"
+                                        ToolTip="{Binding ToolTip}">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <Image Source="{Binding Icon}" Width="24" Height="24" VerticalAlignment="Center"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image Source="{Binding Icon}"
+                                            Width="24"
+                                            Height="24"
+                                            VerticalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
 
-                                    <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}"
-                                                   FontSize="13" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}"
-                                                   FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                    <StackPanel Grid.Column="1"
+                                            Margin="10,0,8,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}"
+                                                Foreground="{DynamicResource TextBrush}"
+                                                   FontSize="13"
+                                                TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Subtitle}"
+                                                Foreground="{DynamicResource MutedBrush}"
+                                                   FontSize="10.5"
+                                                TextTrimming="CharacterEllipsis"
+                                                Margin="0,1,0,0"/>
                                     </StackPanel>
 
-                                    <Border x:Name="Badge" Grid.Column="2" Background="{DynamicResource SurfaceBrush}"
-                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                            CornerRadius="6" Padding="6,2" VerticalAlignment="Center" MinWidth="36">
-                                        <TextBlock x:Name="BadgeText" Text="{Binding Badge}" FontSize="9"
-                                                   FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"
-                                                   HorizontalAlignment="Center" />
+                                    <Border x:Name="Badge"
+                                            Grid.Column="2"
+                                            Background="{DynamicResource SurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="6,2"
+                                            VerticalAlignment="Center"
+                                            MinWidth="36">
+                                        <TextBlock x:Name="BadgeText"
+                                                Text="{Binding DisplayBadge}"
+                                                FontSize="9"
+                                                   FontWeight="SemiBold"
+                                                Foreground="{DynamicResource MutedBrush}"
+                                                   HorizontalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsMissing}" Value="True">
-                                        <Setter TargetName="Row" Property="Opacity" Value="0.5" />
-                                        <Setter TargetName="BadgeText" Property="Text" Value="YO'Q" />
-                                        <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                    <DataTrigger Binding="{Binding IsMissing}"
+                                            Value="True">
+                                        <Setter TargetName="Row"
+                                                Property="Opacity"
+                                                Value="0.5"/>
+                                        <Setter TargetName="BadgeText"
+                                                Property="Foreground"
+                                                Value="{DynamicResource DangerBrush}"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center"
-                                Visibility="Collapsed" IsHitTestVisible="False" Margin="0,0,0,30">
-                        <TextBlock Text="Hozircha bo'sh" Foreground="{DynamicResource TextBrush}" FontSize="14"
-                                   FontWeight="SemiBold" HorizontalAlignment="Center" Opacity="0.85" />
-                        <TextBlock Text="Fayl yoki papkani shu oynaga sudrab tashlang"
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,7,0,0"
-                                   HorizontalAlignment="Center" TextAlignment="Center" />
-                        <TextBlock Text="yoki yuqoridagi « + » tugmasini bosing"
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,2,0,0"
-                                   HorizontalAlignment="Center" TextAlignment="Center" />
+                    <StackPanel x:Name="EmptyHint"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                                Visibility="Collapsed"
+                            IsHitTestVisible="False"
+                            Margin="0,0,0,30">
+                        <TextBlock x:Name="EmptyTitleText"
+                                Text="Hozircha bo'sh"
+                                Foreground="{DynamicResource TextBrush}"
+                                FontSize="14"
+                                   FontWeight="SemiBold"
+                                HorizontalAlignment="Center"
+                                Opacity="0.85"/>
+                        <TextBlock x:Name="EmptyDragText"
+                                Text="Fayl yoki papkani shu oynaga sudrab tashlang"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                FontSize="12"
+                                Margin="0,7,0,0"
+                                   HorizontalAlignment="Center"
+                                TextAlignment="Center"/>
+                        <TextBlock x:Name="EmptyAddText"
+                                Text="yoki yuqoridagi « + » tugmasini bosing"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                FontSize="12"
+                                Margin="0,2,0,0"
+                                   HorizontalAlignment="Center"
+                                TextAlignment="Center"/>
                     </StackPanel>
                 </Grid>
 
                 <!-- Footer -->
-                <Grid Grid.Row="3" Margin="18,6,18,11">
-                    <TextBlock x:Name="StatusText" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"
-                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                </Grid>
+                <StackPanel Grid.Row="3">
+                    <Border x:Name="UpdateBar"
+                            Visibility="Collapsed"
+                            Margin="14,6,14,2"
+                            Padding="10,7"
+                            CornerRadius="10"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="UpdateStatusText"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       FontSize="11.5"
+                                       FontWeight="Medium"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,0,8,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="DownloadUpdateButton"
+                                        Content="Yangilash"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="10,4"
+                                        FontSize="11.5"
+                                        Click="OnDownloadUpdateClick"/>
+                                <Button x:Name="RestartUpdateButton"
+                                        Content="Restart to update"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Padding="10,4"
+                                        FontSize="11.5"
+                                        Visibility="Collapsed"
+                                        Click="OnRestartToUpdateClick"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Grid Margin="18,6,18,11">
+                        <TextBlock x:Name="StatusText"
+                                Foreground="{DynamicResource MutedBrush}"
+                                FontSize="10.5"
+                                   TextTrimming="CharacterEllipsis"
+                                VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
 
                 <!-- Drop overlay -->
-                <Border x:Name="DropOverlay" Grid.RowSpan="4" Visibility="Collapsed" CornerRadius="15"
-                        Background="{DynamicResource ScrimBrush}" BorderBrush="{DynamicResource AccentBrush}"
-                        BorderThickness="1" IsHitTestVisible="False">
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="Qo'yib yuboring" Foreground="{DynamicResource AccentBrush}" FontSize="16"
-                                   FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="fayl yoki papka ro'yxatga qo'shiladi" Foreground="{DynamicResource MutedBrush}"
-                                   FontSize="11.5" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                <Border x:Name="DropOverlay"
+                        Grid.RowSpan="4"
+                        Visibility="Collapsed"
+                        CornerRadius="15"
+                        Background="{DynamicResource ScrimBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}"
+                        BorderThickness="1"
+                        IsHitTestVisible="False">
+                    <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center">
+                        <TextBlock x:Name="DropTitleText"
+                                Text="Qo'yib yuboring"
+                                Foreground="{DynamicResource AccentBrush}"
+                                FontSize="16"
+                                   FontWeight="SemiBold"
+                                HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="DropDescriptionText"
+                                Text="fayl yoki papka ro'yxatga qo'shiladi"
+                                Foreground="{DynamicResource MutedBrush}"
+                                   FontSize="11.5"
+                                Margin="0,6,0,0"
+                                HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
             </Grid>

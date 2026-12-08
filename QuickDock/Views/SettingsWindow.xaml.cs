@@ -15,15 +15,18 @@ public partial class SettingsWindow : Window
         InitializeComponent();
 
         _loading = true;
-        ThemeLightOption.IsChecked = App.Settings.Theme == AppTheme.Light;
-        ThemeDarkOption.IsChecked = App.Settings.Theme == AppTheme.Dark;
-        ThemeGlassOption.IsChecked = App.Settings.Theme == AppTheme.Glass;
-        GlassEffectCheck.IsChecked = App.Settings.GlassEffectEnabled;
-        TintDarkOption.IsChecked = App.Settings.GlassTint == GlassTint.Dark;
-        TintLightOption.IsChecked = App.Settings.GlassTint == GlassTint.Light;
+        var isLegacyGlass = App.Settings.Theme == AppTheme.Glass;
+        ThemeLightOption.IsChecked = isLegacyGlass
+            ? App.Settings.GlassTint == GlassTint.Light
+            : App.Settings.Theme == AppTheme.Light;
+        ThemeDarkOption.IsChecked = !ThemeLightOption.IsChecked;
+        GlassOption.IsChecked = isLegacyGlass && App.Settings.GlassEffectEnabled;
+        LanguageUzOption.IsChecked = App.Settings.Language == "uz";
+        LanguageRuOption.IsChecked = App.Settings.Language == "ru";
+        LanguageEnOption.IsChecked = App.Settings.Language == "en";
         _loading = false;
 
-        UpdateGlassPanelState();
+        ApplyLocalization();
 
         IdeBox.Text = App.Settings.DefaultIdeCommand;
         StartupCheck.IsChecked = App.Settings.StartWithWindows;
@@ -31,6 +34,14 @@ public partial class SettingsWindow : Window
         PathText.Text = StorageService.ConfigFile;
 
         PopulateIdeSuggestions();
+
+        if (App.Updater is not null)
+        {
+            App.Updater.StateChanged += OnUpdaterStateChanged;
+            Closed += (_, _) => App.Updater.StateChanged -= OnUpdaterStateChanged;
+        }
+
+        RefreshUpdateUi();
     }
 
     private void PopulateIdeSuggestions()
@@ -55,33 +66,142 @@ public partial class SettingsWindow : Window
 
     private void OnThemeOptionChanged(object sender, RoutedEventArgs e) => PreviewTheme();
 
-    private void OnGlassEffectChanged(object sender, RoutedEventArgs e) => PreviewTheme();
+    private void OnGlassOptionChanged(object sender, RoutedEventArgs e) => PreviewTheme();
 
-    private void OnGlassTintChanged(object sender, RoutedEventArgs e) => PreviewTheme();
+    private void OnLanguageChanged(object sender, RoutedEventArgs e)
+    {
+        if (_loading)
+            return;
+
+        App.ApplyLanguage(SelectedLanguage());
+        ApplyLocalization();
+    }
 
     private void PreviewTheme()
     {
         if (_loading)
             return;
 
-        UpdateGlassPanelState();
-        ThemeService.Apply(SelectedTheme(), GlassEffectCheck.IsChecked == true, SelectedTint());
-    }
-
-    private void UpdateGlassPanelState()
-    {
-        var isGlass = ThemeGlassOption.IsChecked == true;
-        GlassPanel.IsEnabled = isGlass;
-        GlassPanel.Opacity = isGlass ? 1.0 : 0.4;
+        ThemeService.Apply(SelectedTheme(), GlassOption.IsChecked == true, SelectedTint());
     }
 
     private AppTheme SelectedTheme() =>
-        ThemeLightOption.IsChecked == true ? AppTheme.Light
-        : ThemeDarkOption.IsChecked == true ? AppTheme.Dark
-        : AppTheme.Glass;
+        GlassOption.IsChecked == true ? AppTheme.Glass
+        : ThemeLightOption.IsChecked == true ? AppTheme.Light
+        : AppTheme.Dark;
 
     private GlassTint SelectedTint() =>
-        TintLightOption.IsChecked == true ? GlassTint.Light : GlassTint.Dark;
+        ThemeLightOption.IsChecked == true ? GlassTint.Light : GlassTint.Dark;
+
+    private string SelectedLanguage() =>
+        LanguageRuOption.IsChecked == true ? "ru"
+        : LanguageEnOption.IsChecked == true ? "en"
+        : "uz";
+
+    private void ApplyLocalization()
+    {
+        Title = "QuickDock — " + LocalizationService.Get("Settings");
+        SettingsTitleText.Text = LocalizationService.Get("Settings");
+        CloseButton.ToolTip = LocalizationService.Get("Close");
+        AppearanceText.Text = LocalizationService.Get("Appearance");
+        ThemeLabelText.Text = LocalizationService.Get("Theme");
+        ThemeLightOption.Content = LocalizationService.Get("Light");
+        ThemeDarkOption.Content = LocalizationService.Get("Dark");
+        GlassOption.Content = LocalizationService.Get("Glass");
+        LanguageLabelText.Text = LocalizationService.Get("Language");
+        IdeHeadingText.Text = LocalizationService.Get("StandardIde");
+        IdeDescriptionText.Text = LocalizationService.Get("IdeExample");
+        BrowseButton.Content = LocalizationService.Get("Browse");
+        StartupCheck.Content = LocalizationService.Get("Startup");
+        HotkeyCheck.Content = LocalizationService.Get("Hotkey");
+        ConfigFileLabelText.Text = LocalizationService.Get("ConfigFile");
+        ShortcutNoteText.Text = LocalizationService.Get("NoShortcut");
+        CancelButton.Content = LocalizationService.Get("Cancel");
+        SaveButton.Content = LocalizationService.Get("Save");
+        RefreshUpdateUi();
+    }
+
+    private void OnUpdaterStateChanged() => Dispatcher.BeginInvoke(new Action(RefreshUpdateUi));
+
+    private void RefreshUpdateUi()
+    {
+        var updater = App.Updater;
+        if (updater is null)
+            return;
+
+        VersionText.Text = LocalizationService.Get("VersionLabel", updater.CurrentVersion);
+
+        if (!updater.IsInstalled)
+        {
+            UpdateNoteText.Text = LocalizationService.Get("UpdateDevNote");
+            CheckUpdateButton.Visibility = Visibility.Collapsed;
+            DownloadUpdateButton.Visibility = Visibility.Collapsed;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (updater.IsUpdateDownloaded && updater.AvailableVersion is not null)
+        {
+            UpdateNoteText.Text = LocalizationService.Get("UpdateReady", updater.AvailableVersion);
+            CheckUpdateButton.Visibility = Visibility.Collapsed;
+            DownloadUpdateButton.Visibility = Visibility.Collapsed;
+            RestartUpdateButton.Content = LocalizationService.Get("RestartToUpdate");
+            RestartUpdateButton.Visibility = Visibility.Visible;
+        }
+        else if (updater.IsDownloading)
+        {
+            UpdateNoteText.Text = LocalizationService.Get("DownloadingUpdate", updater.DownloadProgress);
+            CheckUpdateButton.Visibility = Visibility.Collapsed;
+            DownloadUpdateButton.Content = LocalizationService.Get("DownloadingUpdate", updater.DownloadProgress);
+            DownloadUpdateButton.IsEnabled = false;
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+        }
+        else if (updater.AvailableVersion is not null)
+        {
+            UpdateNoteText.Text = LocalizationService.Get("UpdateAvailable", updater.AvailableVersion);
+            CheckUpdateButton.Visibility = Visibility.Collapsed;
+            DownloadUpdateButton.Content = LocalizationService.Get("DownloadUpdate");
+            DownloadUpdateButton.IsEnabled = true;
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+        }
+        else if (updater.IsChecking)
+        {
+            UpdateNoteText.Text = LocalizationService.Get("CheckingUpdates");
+            CheckUpdateButton.Content = LocalizationService.Get("CheckingUpdates");
+            CheckUpdateButton.IsEnabled = false;
+            CheckUpdateButton.Visibility = Visibility.Visible;
+            DownloadUpdateButton.Visibility = Visibility.Collapsed;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            UpdateNoteText.Text = updater.LastError ?? LocalizationService.Get("UpToDate");
+            CheckUpdateButton.Content = LocalizationService.Get("CheckUpdates");
+            CheckUpdateButton.IsEnabled = true;
+            CheckUpdateButton.Visibility = Visibility.Visible;
+            DownloadUpdateButton.Visibility = Visibility.Collapsed;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async void OnCheckUpdates(object sender, RoutedEventArgs e)
+    {
+        if (App.Updater is not null)
+            await App.Updater.CheckForUpdateAsync();
+    }
+
+    private async void OnDownloadUpdate(object sender, RoutedEventArgs e)
+    {
+        if (App.Updater is not null)
+            await App.Updater.DownloadUpdateAsync();
+    }
+
+    private void OnRestartToUpdate(object sender, RoutedEventArgs e)
+    {
+        App.Updater?.RestartToUpdate();
+    }
 
     // ---------- actions ----------
 
@@ -89,8 +209,8 @@ public partial class SettingsWindow : Window
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "IDE dasturini tanlang",
-            Filter = "Dasturlar|*.exe|Barcha fayllar|*.*"
+            Title = LocalizationService.Get("SelectIde"),
+            Filter = $"{LocalizationService.Get("Applications")}|*.exe|{LocalizationService.Get("AllFiles")}|*.*"
         };
 
         if (dialog.ShowDialog(this) == true)
@@ -107,12 +227,14 @@ public partial class SettingsWindow : Window
         App.Settings.HotkeyEnabled = HotkeyCheck.IsChecked == true;
 
         App.Settings.Theme = SelectedTheme();
-        App.Settings.GlassEffectEnabled = GlassEffectCheck.IsChecked == true;
+        App.Settings.GlassEffectEnabled = GlassOption.IsChecked == true;
         App.Settings.GlassTint = SelectedTint();
+        App.Settings.Language = SelectedLanguage();
 
         _saved = true;
         App.SaveSettings();
         StartupService.Apply(App.Settings.StartWithWindows);
+        App.ApplyLocalization();
         App.ApplyRuntimeSettings();
 
         Close();
@@ -124,7 +246,10 @@ public partial class SettingsWindow : Window
     {
         // Cancel (or close with ✕ / Esc) reverts the live preview back to the saved palette.
         if (!_saved)
+        {
+            App.ApplyLocalization();
             App.ApplyTheme();
+        }
 
         base.OnClosed(e);
     }

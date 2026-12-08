@@ -27,6 +27,9 @@ public sealed class AppSettings
     /// <summary>Ctrl+Alt+Space toggles the panel.</summary>
     public bool HotkeyEnabled { get; set; } = true;
 
+    /// <summary>Interface language: uz, ru or en.</summary>
+    public string Language { get; set; } = "uz";
+
     /// <summary>Light, Dark or Glass.</summary>
     public AppTheme Theme { get; set; } = AppTheme.Glass;
 

@@ -2,6 +2,8 @@
 bin/
 obj/
 dist/
+publish/
+Releases/
 
 # Visual Studio / Rider / VS Code
 .vs/

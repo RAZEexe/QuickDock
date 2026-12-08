@@ -19,8 +19,6 @@ namespace QuickDock.Views;
 public partial class PanelWindow : Window
 {
     private const string ItemFormat = "QuickDock.Item";
-    private const string DefaultHint = "Faylni sudrab tashlang  ·  Enter — ochish  ·  Esc — yopish";
-
     private readonly ObservableCollection<LauncherItemVm> _items = new();
     private readonly ICollectionView _view;
     private readonly DispatcherTimer _statusTimer;
@@ -71,11 +69,71 @@ public partial class PanelWindow : Window
         _statusTimer.Tick += (_, _) =>
         {
             _statusTimer.Stop();
-            SetHint(DefaultHint, false);
+            SetHint(LocalizationService.Get("DefaultHint"), false);
         };
 
-        SetHint(DefaultHint, false);
+        ApplyLocalization();
+        SetHint(LocalizationService.Get("DefaultHint"), false);
         ReloadItems();
+
+        Loaded += (_, _) =>
+        {
+            if (App.Updater is not null)
+            {
+                App.Updater.StateChanged -= OnUpdaterStateChanged;
+                App.Updater.StateChanged += OnUpdaterStateChanged;
+                RefreshUpdateBanner();
+            }
+        };
+    }
+
+    private void OnUpdaterStateChanged() => Dispatcher.BeginInvoke(new Action(RefreshUpdateBanner));
+
+    private void RefreshUpdateBanner()
+    {
+        var updater = App.Updater;
+        if (updater is null || string.IsNullOrEmpty(updater.AvailableVersion))
+        {
+            UpdateBar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        UpdateBar.Visibility = Visibility.Visible;
+
+        if (updater.IsUpdateDownloaded)
+        {
+            UpdateStatusText.Text = LocalizationService.Get("UpdateReady", updater.AvailableVersion);
+            DownloadUpdateButton.Visibility = Visibility.Collapsed;
+            RestartUpdateButton.Content = LocalizationService.Get("RestartToUpdate");
+            RestartUpdateButton.Visibility = Visibility.Visible;
+        }
+        else if (updater.IsDownloading)
+        {
+            UpdateStatusText.Text = LocalizationService.Get("DownloadingUpdate", updater.DownloadProgress);
+            DownloadUpdateButton.Content = LocalizationService.Get("DownloadingUpdate", updater.DownloadProgress);
+            DownloadUpdateButton.IsEnabled = false;
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            UpdateStatusText.Text = LocalizationService.Get("UpdateAvailable", updater.AvailableVersion);
+            DownloadUpdateButton.Content = LocalizationService.Get("DownloadUpdate");
+            DownloadUpdateButton.IsEnabled = true;
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async void OnDownloadUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (App.Updater is not null)
+            await App.Updater.DownloadUpdateAsync();
+    }
+
+    private void OnRestartToUpdateClick(object sender, RoutedEventArgs e)
+    {
+        App.Updater?.RestartToUpdate();
     }
 
     /// <summary>True when the panel was hidden a moment ago (used to avoid the tray-click re-open race).</summary>
@@ -94,6 +152,31 @@ public partial class PanelWindow : Window
             _items.Add(new LauncherItemVm(model));
 
         UpdateEmptyState();
+    }
+
+    public void ApplyLocalization()
+    {
+        foreach (var item in _items)
+            item.RefreshLocalization();
+
+        AddButton.ToolTip = LocalizationService.Get("AddTooltip");
+        SettingsButton.ToolTip = LocalizationService.Get("SettingsTooltip");
+        CloseButton.ToolTip = LocalizationService.Get("CloseTooltip");
+        SearchPlaceholder.Text = LocalizationService.Get("Search");
+        EmptyTitleText.Text = LocalizationService.Get("Empty");
+        EmptyDragText.Text = LocalizationService.Get("DragFiles");
+        EmptyAddText.Text = LocalizationService.Get("OrPressAdd");
+        DropTitleText.Text = LocalizationService.Get("DropHere");
+        DropDescriptionText.Text = LocalizationService.Get("DropWillAdd");
+
+        if (_addMenu.Items.Count >= 2)
+        {
+            ((MenuItem)_addMenu.Items[0]).Header = LocalizationService.Get("AddFile");
+            ((MenuItem)_addMenu.Items[1]).Header = LocalizationService.Get("AddFolder");
+        }
+
+        SetHint(LocalizationService.Get("DefaultHint"), false);
+        RefreshUpdateBanner();
     }
 
     public void ShowPanel()
@@ -236,11 +319,11 @@ public partial class PanelWindow : Window
         if (added > 0)
         {
             App.SaveSettings();
-            SetHint($"Qo'shildi: {added} ta element", false);
+            SetHint(LocalizationService.Get("AddedItems", added), false);
         }
         else
         {
-            SetHint("Bu element allaqachon ro'yxatda", true);
+            SetHint(LocalizationService.Get("AlreadyAdded"), true);
         }
 
         UpdateEmptyState();
@@ -425,7 +508,7 @@ public partial class PanelWindow : Window
     {
         if (vm.IsMissing)
         {
-            SetHint("Fayl topilmadi: " + vm.Path, true);
+            SetHint(LocalizationService.Get("FileNotFound", vm.Path), true);
             return;
         }
 
@@ -472,9 +555,9 @@ public partial class PanelWindow : Window
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Fayllarni tanlang",
+            Title = LocalizationService.Get("SelectFiles"),
             Multiselect = true,
-            Filter = "Barcha fayllar|*.*"
+            Filter = LocalizationService.Get("AllFiles") + "|*.*"
         };
 
         _suppressAutoHide = true;
@@ -494,7 +577,7 @@ public partial class PanelWindow : Window
     {
         var dialog = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Papkalarni tanlang",
+            Title = LocalizationService.Get("SelectFolders"),
             Multiselect = true
         };
 
@@ -539,7 +622,7 @@ public partial class PanelWindow : Window
         vm.Model.IdeCommand = command;
         vm.Refresh();
         App.SaveSettings();
-        SetHint($"Endi {ideName}'da ochiladi: {vm.Name}", false);
+        SetHint(LocalizationService.Get("NowOpenInIde", ideName, vm.Name), false);
     }
 
     private void ClearDefaultIdeForItem(LauncherItemVm vm)
@@ -548,14 +631,14 @@ public partial class PanelWindow : Window
         vm.Model.IdeCommand = null;
         vm.Refresh();
         App.SaveSettings();
-        SetHint("Endi oddiy ochiladi: " + vm.Name, false);
+        SetHint(LocalizationService.Get("NowOpenNormally", vm.Name), false);
     }
 
     private void RebuildItemMenu(LauncherItemVm vm)
     {
         _itemMenu.Items.Clear();
 
-        var openItem = new MenuItem { Header = "Ochish" };
+        var openItem = new MenuItem { Header = LocalizationService.Get("Open") };
         openItem.Click += OnMenuOpen;
         _itemMenu.Items.Add(openItem);
 
@@ -569,14 +652,14 @@ public partial class PanelWindow : Window
                 var captured = ide;
                 var item = new MenuItem
                 {
-                    Header = $"{ide.Name}'da ochish",
+                    Header = LocalizationService.Get("OpenWithIde", ide.Name),
                     Icon = CreateMenuIcon(ide.Icon)
                 };
                 item.Click += (_, _) => OpenInSpecificIde(vm, captured.Command);
                 _itemMenu.Items.Add(item);
             }
 
-            var defaultMenu = new MenuItem { Header = "Asosiy IDE'da ochilsin" };
+            var defaultMenu = new MenuItem { Header = LocalizationService.Get("SetDefaultIde") };
             var activeCmd = vm.Model.IdeCommand ?? App.Settings.DefaultIdeCommand;
 
             foreach (var ide in ides)
@@ -596,7 +679,7 @@ public partial class PanelWindow : Window
             if (vm.IsIde)
             {
                 defaultMenu.Items.Add(new Separator());
-                var clearItem = new MenuItem { Header = "Oddiy ochish (IDE'ni o'chirish)" };
+                var clearItem = new MenuItem { Header = LocalizationService.Get("NormalOpenRemoveIde") };
                 clearItem.Click += (_, _) => ClearDefaultIdeForItem(vm);
                 defaultMenu.Items.Add(clearItem);
             }
@@ -605,13 +688,13 @@ public partial class PanelWindow : Window
         }
         else
         {
-            var fallback = new MenuItem { Header = "IDE'da ochish" };
+            var fallback = new MenuItem { Header = LocalizationService.Get("OpenInIde") };
             fallback.Click += (_, _) => OpenInSpecificIde(vm, vm.Model.IdeCommand ?? App.Settings.DefaultIdeCommand);
             _itemMenu.Items.Add(fallback);
 
             var toggle = new MenuItem
             {
-                Header = vm.IsIde ? "Oddiy ochish (IDE'ni o'chirish)" : "IDE'da ochilsin (asosiy)"
+                Header = vm.IsIde ? LocalizationService.Get("NormalOpenRemoveIde") : LocalizationService.Get("OpenInIdeDefault")
             };
             toggle.Click += (_, _) =>
             {
@@ -625,17 +708,17 @@ public partial class PanelWindow : Window
 
         _itemMenu.Items.Add(new Separator());
 
-        var revealItem = new MenuItem { Header = "Explorer'da ko'rsatish" };
+        var revealItem = new MenuItem { Header = LocalizationService.Get("Reveal") };
         revealItem.Click += OnMenuReveal;
         _itemMenu.Items.Add(revealItem);
 
         _itemMenu.Items.Add(new Separator());
 
-        var renameItem = new MenuItem { Header = "Nomini o'zgartirish" };
+        var renameItem = new MenuItem { Header = LocalizationService.Get("Rename") };
         renameItem.Click += OnMenuRename;
         _itemMenu.Items.Add(renameItem);
 
-        var removeItem = new MenuItem { Header = "Ro'yxatdan olib tashlash" };
+        var removeItem = new MenuItem { Header = LocalizationService.Get("Remove") };
         removeItem.Click += OnMenuRemove;
         _itemMenu.Items.Add(removeItem);
     }
@@ -655,7 +738,8 @@ public partial class PanelWindow : Window
         return img;
     }
 
-    private void OnMenuReveal(object sender, RoutedEventArgs e)    {
+    private void OnMenuReveal(object sender, RoutedEventArgs e)
+    {
         if (SelectedVm is not { } vm)
             return;
 
@@ -677,7 +761,7 @@ public partial class PanelWindow : Window
         _suppressAutoHide = true;
         try
         {
-            var newName = PromptWindow.Show(this, "Nomini o'zgartirish", vm.Name);
+            var newName = PromptWindow.Show(this, LocalizationService.Get("PromptName"), vm.Name);
             if (!string.IsNullOrWhiteSpace(newName))
             {
                 vm.Name = newName.Trim();
@@ -700,7 +784,7 @@ public partial class PanelWindow : Window
         App.Settings.Items.Remove(vm.Model);
         App.SaveSettings();
         UpdateEmptyState();
-        SetHint("O'chirildi: " + vm.Name, false);
+        SetHint(LocalizationService.Get("Deleted", vm.Name), false);
     }
 
     // ---------- drag & drop ----------

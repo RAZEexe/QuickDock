@@ -40,17 +40,19 @@ public sealed class LauncherItemVm : INotifyPropertyChanged
 
     public bool IsMissing => !File.Exists(Model.Path) && !Directory.Exists(Model.Path);
 
+    public string DisplayBadge => IsMissing ? LocalizationService.Get("Missing") : Badge;
+
     public string Subtitle => Model.Path;
 
     public string Badge
     {
         get
         {
-            if (Model.Kind == LaunchKind.Folder) return "PAPKA";
+            if (Model.Kind == LaunchKind.Folder) return LocalizationService.Get("FolderBadge");
             if (Model.Kind == LaunchKind.Ide) return "IDE";
 
             var extension = System.IO.Path.GetExtension(Model.Path).TrimStart('.');
-            if (string.IsNullOrEmpty(extension)) return "FAYL";
+            if (string.IsNullOrEmpty(extension)) return LocalizationService.Get("FileBadge");
 
             extension = extension.ToUpperInvariant();
             return extension.Length > 5 ? extension[..5] : extension;
@@ -79,12 +81,19 @@ public sealed class LauncherItemVm : INotifyPropertyChanged
         _icon = null;
 
         OnPropertyChanged(nameof(Badge));
+        OnPropertyChanged(nameof(DisplayBadge));
         OnPropertyChanged(nameof(IsFolder));
         OnPropertyChanged(nameof(IsIde));
         OnPropertyChanged(nameof(Icon));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(Badge));
+        OnPropertyChanged(nameof(DisplayBadge));
+    }
 
     private void OnPropertyChanged(string name) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

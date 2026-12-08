@@ -24,6 +24,8 @@ public partial class App : Application
 
     public static PanelWindow Panel { get; private set; } = null!;
 
+    public static UpdateService Updater { get; private set; } = null!;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -37,6 +39,7 @@ public partial class App : Application
         }
 
         Settings = StorageService.Load();
+        LocalizationService.SetLanguage(Settings.Language);
         ThemeService.Apply(Settings.Theme, Settings.GlassEffectEnabled, Settings.GlassTint);
 
         // Create the config file on first run so it is easy to find and edit.
@@ -83,6 +86,9 @@ public partial class App : Application
             TogglePanel();
         else if (e.Args.Any(a => a is "--settings"))
             OpenSettings();
+
+        Updater = new UpdateService(PrepareForRestart);
+        _ = Updater.CheckForUpdateAsync();
     }
 
     public static void TogglePanel()
@@ -100,6 +106,27 @@ public partial class App : Application
     }
 
     public static void SaveSettings() => StorageService.Save(Settings);
+
+    public static void ApplyLanguage(string language)
+    {
+        LocalizationService.SetLanguage(language);
+        RefreshLocalizedUi();
+    }
+
+    public static void ApplyLocalization()
+    {
+        LocalizationService.SetLanguage(Settings.Language);
+        RefreshLocalizedUi();
+    }
+
+    private static void RefreshLocalizedUi()
+    {
+        if (Current is not App app)
+            return;
+
+        app._tray?.ApplyLocalization();
+        Panel?.ApplyLocalization();
+    }
 
     /// <summary>Re-applies the palette and every dependent visual (panel backdrop, tray menu).</summary>
     public static void ApplyTheme()
@@ -160,22 +187,27 @@ public partial class App : Application
     public static void ExitApp()
     {
         if (App.Current is App app)
-        {
-            app._tray?.Dispose();
-            app._tray = null;
-            app._hotkey?.Dispose();
-            app._hotkey = null;
-        }
+            app.ReleaseResources();
 
         App.Current.Shutdown();
     }
 
-    protected override void OnExit(ExitEventArgs e)
+    private static void PrepareForRestart()
+    {
+        if (App.Current is App app)
+            app.ReleaseResources();
+    }
+
+    private void ReleaseResources()
     {
         _tray?.Dispose();
+        _tray = null;
         _hotkey?.Dispose();
+        _hotkey = null;
         _showWait?.Unregister(null);
+        _showWait = null;
         _showEvent?.Dispose();
+        _showEvent = null;
 
         try
         {
@@ -187,6 +219,12 @@ public partial class App : Application
         }
 
         _mutex?.Dispose();
+        _mutex = null;
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        ReleaseResources();
         base.OnExit(e);
     }
 

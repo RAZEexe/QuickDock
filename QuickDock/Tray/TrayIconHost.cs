@@ -8,7 +8,11 @@ public sealed class TrayIconHost : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
     private readonly ContextMenuStrip _menu;
+    private readonly ToolStripMenuItem _openItem;
+    private readonly ToolStripMenuItem _settingsMenuItem;
+    private readonly ToolStripMenuItem _configItem;
     private readonly ToolStripMenuItem _startupItem;
+    private readonly ToolStripMenuItem _exitItem;
     private readonly Icon _icon;
 
     public event Action? ToggleRequested;
@@ -24,7 +28,7 @@ public sealed class TrayIconHost : IDisposable
         _notifyIcon = new NotifyIcon
         {
             Icon = _icon,
-            Text = "QuickDock — loyihalar va fayllar",
+            Text = Services.LocalizationService.Get("TrayTooltip"),
             Visible = true
         };
 
@@ -35,16 +39,16 @@ public sealed class TrayIconHost : IDisposable
             Padding = new Padding(4)
         };
 
-        var openItem = new ToolStripMenuItem("Panelni ochish") { Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
-        openItem.Click += (_, _) => ToggleRequested?.Invoke();
+        _openItem = new ToolStripMenuItem { Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+        _openItem.Click += (_, _) => ToggleRequested?.Invoke();
 
-        var settingsItem = new ToolStripMenuItem("Sozlamalar…");
-        settingsItem.Click += (_, _) => SettingsRequested?.Invoke();
+        _settingsMenuItem = new ToolStripMenuItem();
+        _settingsMenuItem.Click += (_, _) => SettingsRequested?.Invoke();
 
-        var configItem = new ToolStripMenuItem("Sozlamalar papkasi");
-        configItem.Click += (_, _) => OpenConfigRequested?.Invoke();
+        _configItem = new ToolStripMenuItem();
+        _configItem.Click += (_, _) => OpenConfigRequested?.Invoke();
 
-        _startupItem = new ToolStripMenuItem("Windows bilan ishga tushish")
+        _startupItem = new ToolStripMenuItem
         {
             CheckOnClick = false,
             Checked = Services.StartupService.IsEnabled
@@ -56,17 +60,17 @@ public sealed class TrayIconHost : IDisposable
             StartupToggled?.Invoke(newState);
         };
 
-        var exitItem = new ToolStripMenuItem("Chiqish");
-        exitItem.Click += (_, _) => ExitRequested?.Invoke();
+        _exitItem = new ToolStripMenuItem();
+        _exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
-        _menu.Items.Add(openItem);
+        _menu.Items.Add(_openItem);
         _menu.Items.Add(new ToolStripSeparator());
-        _menu.Items.Add(settingsItem);
-        _menu.Items.Add(configItem);
+        _menu.Items.Add(_settingsMenuItem);
+        _menu.Items.Add(_configItem);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(_startupItem);
         _menu.Items.Add(new ToolStripSeparator());
-        _menu.Items.Add(exitItem);
+        _menu.Items.Add(_exitItem);
 
         _notifyIcon.ContextMenuStrip = _menu;
         _notifyIcon.MouseClick += (_, e) =>
@@ -75,10 +79,21 @@ public sealed class TrayIconHost : IDisposable
                 ToggleRequested?.Invoke();
         };
 
+        ApplyLocalization();
         ApplyTheme(light: false);
     }
 
     public void RefreshStartupState(bool enabled) => _startupItem.Checked = enabled;
+
+    public void ApplyLocalization()
+    {
+        _notifyIcon.Text = Services.LocalizationService.Get("TrayTooltip");
+        _openItem.Text = Services.LocalizationService.Get("TrayOpen");
+        _settingsMenuItem.Text = Services.LocalizationService.Get("TraySettings");
+        _configItem.Text = Services.LocalizationService.Get("TrayFolder");
+        _startupItem.Text = Services.LocalizationService.Get("TrayStartup");
+        _exitItem.Text = Services.LocalizationService.Get("TrayExit");
+    }
 
     /// <summary>Matches the tray menu to the active Light / Dark / Glass palette.</summary>
     public void ApplyTheme(bool light)

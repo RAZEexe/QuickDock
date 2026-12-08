@@ -1,4 +1,5 @@
 param(
+    [string]$Version = "1.0.0",
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64"
 )
@@ -6,9 +7,11 @@ param(
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $project = Join-Path $root "QuickDock\QuickDock.csproj"
-$output = Join-Path $root "dist"
+$publishDir = Join-Path $root "publish"
+$releasesDir = Join-Path $root "Releases"
+$iconPath = Join-Path $root "QuickDock\Assets\app.ico"
 
-# .NET SDK ni topish (PATH yangilanmagan bo'lsa ham ishlashi uchun)
+# .NET SDK ni topish
 $dotnet = $null
 $command = Get-Command dotnet -ErrorAction SilentlyContinue
 if ($command) {
@@ -33,28 +36,57 @@ if (-not $dotnet) {
     exit 1
 }
 
+$vpk = Get-Command vpk -ErrorAction SilentlyContinue
+if (-not $vpk) {
+    $userTools = Join-Path $env:USERPROFILE ".dotnet\tools\vpk.exe"
+    if (Test-Path $userTools) {
+        $vpk = $userTools
+    }
+    else {
+        Write-Host "vpk topilmadi. Avval o'rnating:" -ForegroundColor Red
+        Write-Host "  dotnet tool install -g vpk" -ForegroundColor Yellow
+        exit 1
+    }
+}
+else {
+    $vpk = $vpk.Source
+}
+
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 
-Write-Host "QuickDock build qilinmoqda..." -ForegroundColor Cyan
+if (Test-Path $publishDir) {
+    Remove-Item $publishDir -Recurse -Force
+}
+
+Write-Host "1. QuickDock publish qilinmoqda (v$Version)..." -ForegroundColor Cyan
 
 & $dotnet publish $project `
     -c $Configuration `
     -r $Runtime `
     --self-contained true `
-    -p:PublishSingleFile=true `
-    -p:EnableCompressionInSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=true `
-    -p:DebugType=none `
-    -o $output
+    -p:Version=$Version `
+    -o $publishDir
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "Build xato bilan tugadi." -ForegroundColor Red
+    Write-Host "Publish xato bilan tugadi." -ForegroundColor Red
     exit $LASTEXITCODE
 }
 
-$exe = Join-Path $output "QuickDock.exe"
-$size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+Write-Host "2. Velopack paketlari yaratilmoqda..." -ForegroundColor Cyan
+
+& $vpk pack `
+    --packId QuickDock `
+    --packVersion $Version `
+    --packDir $publishDir `
+    --mainExe QuickDock.exe `
+    --icon $iconPath `
+    --outputDir $releasesDir
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "vpk pack xato bilan tugadi." -ForegroundColor Red
+    exit $LASTEXITCODE
+}
 
 Write-Host ""
-Write-Host "Tayyor: $exe ($size MB)" -ForegroundColor Green
-Write-Host "Bu bitta faylni xohlagan papkaga ko'chirib ishlatsangiz bo'ladi." -ForegroundColor Gray
+Write-Host "Tayyor! Paketlar papkasi: $releasesDir" -ForegroundColor Green
+Write-Host "GitHub Releases'ga Releases/ ichidagi barcha fayllarni (Setup.exe, RELEASES, .nupkg) yuklang." -ForegroundColor Gray
